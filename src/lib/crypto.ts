@@ -4,10 +4,19 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { config } from './config.js';
 
 export async function hashPassword(plaintext: string): Promise<string> {
-  return argon2Hash(plaintext, { algorithm: 2, memoryCost: config.argon2.memoryCost, timeCost: config.argon2.timeCost, parallelism: config.argon2.parallelism });
+  return argon2Hash(plaintext, {
+    algorithm: 2,
+    memoryCost: config.argon2.memoryCost,
+    timeCost: config.argon2.timeCost,
+    parallelism: config.argon2.parallelism,
+  });
 }
 export async function verifyPassword(hash: string, plaintext: string): Promise<boolean> {
-  try { return await argon2Verify(hash, plaintext); } catch { return false; }
+  try {
+    return await argon2Verify(hash, plaintext);
+  } catch {
+    return false;
+  }
 }
 export function hashToken(token: string): string {
   return createHmac('sha256', config.cookie.hmacSecret).update(token).digest('hex');
@@ -24,6 +33,8 @@ export function generateOtpCode(length = 6): string {
   const max = 10 ** length;
   const ceiling = Math.floor(0xffffffff / max) * max;
   let n: number;
-  do { n = randomBytes(4).readUInt32BE(0); } while (n >= ceiling);
+  do {
+    n = randomBytes(4).readUInt32BE(0);
+  } while (n >= ceiling);
   return (n % max).toString().padStart(length, '0');
 }

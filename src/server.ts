@@ -1,12 +1,17 @@
 // src/server.ts — Process entry point.
-import { buildApp }      from './app.js';
-import { config }        from './lib/config.js';
+import { buildApp } from './app.js';
+import { config } from './lib/config.js';
 import { runMigrations } from './db/migrations.js';
 
 async function start(): Promise<void> {
   if (config.env !== 'test') {
-    try { await runMigrations(); }
-    catch (err) { console.warn(`[startup] DB migration skipped: ${err instanceof Error ? err.message : String(err)}`); }
+    try {
+      await runMigrations();
+    } catch (err) {
+      console.warn(
+        `[startup] DB migration skipped: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   }
   const app = await buildApp();
   try {
@@ -18,5 +23,9 @@ async function start(): Promise<void> {
     process.exit(1);
   }
 }
-process.on('SIGTERM', async () => { const app = await buildApp(); await app.close(); process.exit(0); });
+process.on('SIGTERM', async () => {
+  const app = await buildApp();
+  await app.close();
+  process.exit(0);
+});
 start();

@@ -27,8 +27,10 @@ export async function requireSuperAdmin(req: FastifyRequest, reply: FastifyReply
   const provided = Buffer.from(header.slice(7));
   // Pad both to the same length so comparison time is constant regardless of token length
   const maxLen = Math.max(provided.length, EXPECTED.length);
-  const a = Buffer.alloc(maxLen, 0); provided.copy(a);
-  const b = Buffer.alloc(maxLen, 0); EXPECTED.copy(b);
+  const a = Buffer.alloc(maxLen, 0);
+  provided.copy(a);
+  const b = Buffer.alloc(maxLen, 0);
+  EXPECTED.copy(b);
   const match = timingSafeEqual(a, b) && provided.length === EXPECTED.length;
   if (!match) {
     req.log.warn({ ip: req.ip, userAgent: req.headers['user-agent'] }, 'superadmin auth failed');

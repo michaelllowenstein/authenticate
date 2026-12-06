@@ -133,7 +133,10 @@ export async function runMigrations(): Promise<void> {
       )
     `);
     for (const m of MIGRATIONS) {
-      const { rows } = await client.query<{ name: string }>('SELECT name FROM _migrations WHERE name = $1', [m.name]);
+      const { rows } = await client.query<{ name: string }>(
+        'SELECT name FROM _migrations WHERE name = $1',
+        [m.name],
+      );
       if (rows.length > 0) continue;
       console.log(`[migrations] running: ${m.name}`);
       await client.query(m.sql);

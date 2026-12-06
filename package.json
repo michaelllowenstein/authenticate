@@ -10,7 +10,14 @@
     "start": "node dist/server.js",
     "scaffold": "tsx scripts/scaffold.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx src/__tests__/smoke.ts"
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:smoke": "tsx src/__tests__/smoke.ts",
+    "test:integration": "node --env-file=.env.test --import tsx --test src/__tests__/integration/index.ts",
+    "test": "npm run test:smoke && npm run test:integration",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test"
   },
   "bin": {
     "scaffold": "./bin/scaffold.js"
@@ -21,6 +28,8 @@
     "@fastify/helmet": "^11.1.1",
     "@fastify/rate-limit": "^9.1.0",
     "@fastify/sensible": "^5.5.0",
+    "@fastify/swagger": "^8.15.0",
+    "@fastify/swagger-ui": "^2.1.0",
     "@node-rs/argon2": "^1.7.0",
     "@simplewebauthn/server": "^10.0.0",
     "@simplewebauthn/types": "^10.0.0",
@@ -35,12 +44,17 @@
     "uuid": "^10.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^20.19.43",
     "@types/nodemailer": "^6.4.15",
     "@types/pg": "^8.11.6",
     "@types/qrcode": "^1.5.5",
     "@types/uuid": "^10.0.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.2",
     "tsx": "^4.7.2",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "typescript-eslint": "^8.74.0"
   }
 }

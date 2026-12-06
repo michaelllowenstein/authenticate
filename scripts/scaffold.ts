@@ -24,7 +24,7 @@
 //   - Rate limiting (per-route override available)
 // ─────────────────────────────────────────────────────────────────────────────
 
-import fs   from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,8 +36,10 @@ function parseArgs(argv: string[]): Record<string, string | boolean> {
     if (arg?.startsWith('--')) {
       const key = arg.slice(2);
       const next = argv[i + 1];
-      if (next && !next.startsWith('--')) { out[key] = next; i++; }
-      else out[key] = true;
+      if (next && !next.startsWith('--')) {
+        out[key] = next;
+        i++;
+      } else out[key] = true;
     }
   }
   return out;
@@ -54,11 +56,10 @@ function findRoot(startDir: string): string {
 }
 
 // ── String helpers ─────────────────────────────────────────────────────────────
-const pascal = (s: string) =>
-  s.replace(/(^|[-_])(\w)/g, (_, __, c: string) => c.toUpperCase());
+const pascal = (s: string) => s.replace(/(^|[-_])(\w)/g, (_, __, c: string) => c.toUpperCase());
 const camel = (s: string) => {
   const p = pascal(s);
-  return p[0]!.toLowerCase() + p.slice(1);
+  return p[0].toLowerCase() + p.slice(1);
 };
 
 // ── Route plugin template ──────────────────────────────────────────────────────
@@ -223,9 +224,9 @@ export async function remove(id: string): Promise<void> {
 
 // ── Patch routes/index.ts ──────────────────────────────────────────────────────
 function patchIndex(indexPath: string, name: string, dryRun: boolean): 'patched' | 'skipped' {
-  const camelName    = camel(name);
-  let content        = fs.readFileSync(indexPath, 'utf-8');
-  const importLine   = `import ${camelName}Routes from './${name}/index.js';`;
+  const camelName = camel(name);
+  let content = fs.readFileSync(indexPath, 'utf-8');
+  const importLine = `import ${camelName}Routes from './${name}/index.js';`;
   const registerLine = `  fastify.register(${camelName}Routes, { prefix: '/api/${name}' });`;
 
   if (content.includes(importLine)) return 'skipped';
@@ -245,13 +246,14 @@ function patchIndex(indexPath: string, name: string, dryRun: boolean): 'patched'
   );
 
   if (dryRun) {
-    const lines: string[]   = content.split('\n');
+    const lines: string[] = content.split('\n');
     const preview: string = lines
       .map((line, i) => ({ line, i }))
-      .filter(({ line }) =>
-        line.includes('SCAFFOLD_') ||
-        line.includes(`'/api/${name}'`) ||
-        line.includes(importLine),
+      .filter(
+        ({ line }) =>
+          line.includes('SCAFFOLD_') ||
+          line.includes(`'/api/${name}'`) ||
+          line.includes(importLine),
       )
       .map(({ line, i }) => `  ${String(i + 1).padStart(3)}: ${line}`)
       .join('\n');
@@ -268,16 +270,19 @@ function patchIndex(indexPath: string, name: string, dryRun: boolean): 'patched'
 // ── --list ─────────────────────────────────────────────────────────────────────
 function listFamilies(routesDir: string): void {
   const content = fs.readFileSync(path.join(routesDir, 'index.ts'), 'utf-8');
-  const re      = /fastify\.register\(\w+Routes,\s*\{\s*prefix:\s*'([^']+)'\s*\}\)/g;
+  const re = /fastify\.register\(\w+Routes,\s*\{\s*prefix:\s*'([^']+)'\s*\}\)/g;
   const families: string[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(content)) !== null) {
     if (m[1]) families.push(m[1]);
   }
-  if (!families.length) { console.log('No route families registered yet.'); return; }
+  if (!families.length) {
+    console.log('No route families registered yet.');
+    return;
+  }
   console.log('\n📋  Registered route families:\n');
   for (const prefix of families) {
-    const n      = prefix.replace('/api/', '');
+    const n = prefix.replace('/api/', '');
     const exists = fs.existsSync(path.join(routesDir, n)) ? '✓' : '✗ (dir missing)';
     console.log(`  ${exists}  ${prefix}`);
   }
@@ -286,30 +291,35 @@ function listFamilies(routesDir: string): void {
 
 // ── Main ───────────────────────────────────────────────────────────────────────
 function main(): void {
-  const args        = parseArgs(process.argv.slice(2));
-  const __dirname   = path.dirname(fileURLToPath(import.meta.url));
+  const args = parseArgs(process.argv.slice(2));
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
   const projectRoot = findRoot(__dirname);
-  const routesDir   = path.join(projectRoot, 'src', 'routes');
+  const routesDir = path.join(projectRoot, 'src', 'routes');
 
-  if (args['list'] === true) { listFamilies(routesDir); return; }
+  if (args['list'] === true) {
+    listFamilies(routesDir);
+    return;
+  }
 
-  const type   = args['type'] as string | undefined;
-  const route  = args['route'] as string | undefined;
+  const type = args['type'] as string | undefined;
+  const route = args['route'] as string | undefined;
   const dryRun = args['dry-run'] === true;
 
   if (!type || !route) {
-    console.error([
-      '',
-      'Usage:',
-      '  scaffold --type api --route <name>            generate route family',
-      '  scaffold --type api --route <name> --dry-run  preview without writing',
-      '  scaffold --list                               list registered families',
-      '',
-      'Examples:',
-      '  scaffold --type api --route binance',
-      '  scaffold --type api --route market-data --dry-run',
-      '',
-    ].join('\n'));
+    console.error(
+      [
+        '',
+        'Usage:',
+        '  scaffold --type api --route <name>            generate route family',
+        '  scaffold --type api --route <name> --dry-run  preview without writing',
+        '  scaffold --list                               list registered families',
+        '',
+        'Examples:',
+        '  scaffold --type api --route binance',
+        '  scaffold --type api --route market-data --dry-run',
+        '',
+      ].join('\n'),
+    );
     process.exit(1);
   }
 
@@ -318,7 +328,7 @@ function main(): void {
     process.exit(1);
   }
 
-  if (!/^[a-z][a-z0-9-]*$/.test(route!)) {
+  if (!/^[a-z][a-z0-9-]*$/.test(route)) {
     console.error(`Route name must be lowercase alphanumeric/kebab-case: "${route}"`);
     process.exit(1);
   }
@@ -333,8 +343,16 @@ function main(): void {
   }
 
   const files = [
-    { path: path.join(familyDir, 'index.ts'),           content: routeTemplate(route!),   label: `src/routes/${route}/index.ts` },
-    { path: path.join(familyDir, `${route}.service.ts`), content: serviceTemplate(route!), label: `src/routes/${route}/${route}.service.ts` },
+    {
+      path: path.join(familyDir, 'index.ts'),
+      content: routeTemplate(route),
+      label: `src/routes/${route}/index.ts`,
+    },
+    {
+      path: path.join(familyDir, `${route}.service.ts`),
+      content: serviceTemplate(route),
+      label: `src/routes/${route}/${route}.service.ts`,
+    },
   ];
 
   for (const f of files) {
@@ -351,9 +369,9 @@ function main(): void {
 
   const indexPath = path.join(routesDir, 'index.ts');
   try {
-    const result = patchIndex(indexPath, route!, dryRun);
+    const result = patchIndex(indexPath, route, dryRun);
     if (result === 'skipped') console.log(`  ⚠  Already registered in routes/index.ts`);
-    else if (!dryRun)         console.log('  ✓  Patched  src/routes/index.ts');
+    else if (!dryRun) console.log('  ✓  Patched  src/routes/index.ts');
   } catch (err) {
     console.error(`  ✗  ${(err as Error).message}`);
     process.exit(1);
@@ -361,7 +379,7 @@ function main(): void {
 
   if (!dryRun) {
     console.log(`
-✅  Done! "${route!}" is ready.
+✅  Done! "${route}" is ready.
 
   Fill in the stubs:
     src/routes/${route}/${route}.service.ts

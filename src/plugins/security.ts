@@ -7,7 +7,10 @@ import rateLimit from '@fastify/rate-limit';
 import { config } from '../lib/config.js';
 
 const securityPlugin: FastifyPluginAsync = async (fastify) => {
-  await fastify.register(helmet, { contentSecurityPolicy: false, crossOriginEmbedderPolicy: false });
+  await fastify.register(helmet, {
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+  });
   await fastify.register(cors, {
     origin: config.cors.origins,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -19,7 +22,10 @@ const securityPlugin: FastifyPluginAsync = async (fastify) => {
     timeWindow: config.rateLimit.global.windowMs,
     errorResponseBuilder: (_req, ctx) => ({
       ok: false,
-      error: { code: 'RATE_LIMITED', message: `Rate limit exceeded. Retry in ${Math.ceil(ctx.ttl / 1000)}s.` },
+      error: {
+        code: 'RATE_LIMITED',
+        message: `Rate limit exceeded. Retry in ${Math.ceil(ctx.ttl / 1000)}s.`,
+      },
     }),
   });
 };

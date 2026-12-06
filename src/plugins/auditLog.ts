@@ -18,17 +18,26 @@ import { query } from '../db/pool.js';
 import { adminConfig } from '../lib/config.js';
 
 const STRIP_KEYS = new Set([
-  'password', 'currentPassword', 'newPassword', 'password_hash',
-  'totp_secret', 'code', 'token', 'registrationResponse', 'authenticationResponse',
+  'password',
+  'currentPassword',
+  'newPassword',
+  'password_hash',
+  'totp_secret',
+  'code',
+  'token',
+  'registrationResponse',
+  'authenticationResponse',
 ]);
 
 function sanitise(raw: unknown): Record<string, unknown> | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    out[k] = STRIP_KEYS.has(k) ? '[REDACTED]'
-            : v && typeof v === 'object' && !Array.isArray(v) ? sanitise(v)
-            : v;
+    out[k] = STRIP_KEYS.has(k)
+      ? '[REDACTED]'
+      : v && typeof v === 'object' && !Array.isArray(v)
+        ? sanitise(v)
+        : v;
   }
   return out;
 }
@@ -41,7 +50,9 @@ async function pruneIfNeeded(): Promise<void> {
        )`,
       [adminConfig.auditLogMaxRows],
     );
-  } catch { /* best-effort */ }
+  } catch {
+    /* best-effort */
+  }
 }
 
 const auditLogPlugin: FastifyPluginAsync = async (fastify) => {
@@ -55,19 +66,23 @@ const auditLogPlugin: FastifyPluginAsync = async (fastify) => {
     try {
       const parsed = typeof payload === 'string' ? JSON.parse(payload) : null;
       (req as unknown as Record<string, unknown>)['_auditResBody'] = sanitise(parsed);
-    } catch { /* non-JSON payload: 204, etc. */ }
+    } catch {
+      /* non-JSON payload: 204, etc. */
+    }
     return payload;
   });
 
   // Write audit record fire-and-forget after response is sent
   fastify.addHook('onResponse', async (req, reply) => {
-    const r          = req as unknown as Record<string, unknown>;
-    const durationMs = req.startTime !== undefined
-      ? Math.round(Number(process.hrtime.bigint() - req.startTime) / 1_000_000) : null;
-    const userId   = (req as { user?: { sub?: string } }).user?.sub ?? null;
-    const reqBody  = r['_auditReqBody']  as Record<string, unknown> | null ?? null;
-    const resBody  = r['_auditResBody']  as Record<string, unknown> | null ?? null;
-    const errCode  = (resBody as { error?: { code?: string } } | null)?.error?.code ?? null;
+    const r = req as unknown as Record<string, unknown>;
+    const durationMs =
+      req.startTime !== undefined
+        ? Math.round(Number(process.hrtime.bigint() - req.startTime) / 1_000_000)
+        : null;
+    const userId = (req as { user?: { sub?: string } }).user?.sub ?? null;
+    const reqBody = (r['_auditReqBody'] as Record<string, unknown> | null) ?? null;
+    const resBody = (r['_auditResBody'] as Record<string, unknown> | null) ?? null;
+    const errCode = (resBody as { error?: { code?: string } } | null)?.error?.code ?? null;
 
     setImmediate(() => {
       query(
@@ -76,17 +91,25 @@ const auditLogPlugin: FastifyPluginAsync = async (fastify) => {
             request_body,response_body,duration_ms,error_code)
          VALUES ($1,$2,$3,$4,$5,$6::inet,$7,$8,$9,$10,$11)`,
         [
-          req.id, req.method, req.url, reply.statusCode, userId,
-          req.ip ?? null, req.headers['user-agent'] ?? null,
+          req.id,
+          req.method,
+          req.url,
+          reply.statusCode,
+          userId,
+          req.ip ?? null,
+          req.headers['user-agent'] ?? null,
           reqBody ? JSON.stringify(reqBody) : null,
           resBody ? JSON.stringify(resBody) : null,
-          durationMs, errCode,
+          durationMs,
+          errCode,
         ],
-      ).then(() => {
-        if (Math.random() < 0.01) pruneIfNeeded();
-      }).catch((err: Error) => {
-        console.error('[audit] write failed:', err.message);
-      });
+      )
+        .then(() => {
+          if (Math.random() < 0.01) pruneIfNeeded();
+        })
+        .catch((err: Error) => {
+          console.error('[audit] write failed:', err.message);
+        });
     });
   });
 };

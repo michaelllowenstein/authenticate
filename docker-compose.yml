@@ -2,12 +2,12 @@ services:
   api:
     build: .
     ports:
-      - "3000:3000"
+      - '3000:3000'
     environment:
       NODE_ENV: development
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/auth_api
       SMTP_HOST: mailpit
-      SMTP_PORT: "1025"
+      SMTP_PORT: '1025'
       CLIENT_URL: http://localhost:4200
       CORS_ORIGINS: http://localhost:4200
       # Secrets — override in production via real secret management
@@ -22,14 +22,14 @@ services:
       postgres:
         condition: service_healthy
     volumes:
-      - ./src:/app/src           # hot-reload in dev
+      - ./src:/app/src # hot-reload in dev
     command: npm run dev
     restart: unless-stopped
 
   postgres:
     image: postgres:16-alpine
     ports:
-      - "5432:5432"
+      - '5432:5432'
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -37,7 +37,7 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -46,8 +46,8 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "1025:1025"    # SMTP
-      - "8025:8025"    # Web UI — http://localhost:8025 to read dev emails
+      - '1025:1025' # SMTP
+      - '8025:8025' # Web UI — http://localhost:8025 to read dev emails
     restart: unless-stopped
 
 volumes:
