@@ -1,0 +1,54 @@
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/auth_api
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      CLIENT_URL: http://localhost:4200
+      CORS_ORIGINS: http://localhost:4200
+      # Secrets — override in production via real secret management
+      JWT_ACCESS_SECRET: c2a053b406f92b1a4c8b406df625163a5684633dbd6ea402
+      JWT_REFRESH_SECRET: d44623a88ed583f8120542ad8481e82f845358f97fd06fff
+      COOKIE_SECRET: 2cbdc986dd5e3302dc8dc0de2bb998440465365bb2ca9fbda7bb07c382c89248
+      TOKEN_HMAC_SECRET: 132e80cebeb3f47fd7b8f02abe1560a0a3309c388fd9c1a1d893259d12b9d0c0
+      SUPERADMIN_SECRET: ed2d59cb4791615363053b0e3a3a58f492a69166429f052fa8cf82389a7194639ae0b52bda6750db6b265ae1d212f833
+      WEBAUTHN_RP_ID: localhost
+      WEBAUTHN_ORIGIN: http://localhost:4200
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src           # hot-reload in dev
+    command: npm run dev
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: authenticate
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"    # SMTP
+      - "8025:8025"    # Web UI — http://localhost:8025 to read dev emails
+    restart: unless-stopped
+
+volumes:
+  pg_data:
